@@ -13,6 +13,8 @@ const JoinRequest = require("../models/JoinRequest.js");
 
 const joinRequest = require("../models/JoinRequest.js");
 
+const { sendTransactionError } = require("../utils/transactionError..js");
+
 const createTeam = async (req, res) => {
   try {
     // 1. Validate req body
@@ -355,37 +357,7 @@ const sendJoinRequest = async (req, res) => {
     return res.status(responseData.statusCode).json(responseData.body);
   } catch (error) {
     // Existing unique index protection
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "A join request already exists for this team",
-      });
-    }
-
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    // Handle unresolved transaction write conflicts
-    if (
-      error.code === 112 ||
-      error.hasErrorLabel?.("TransientTransactionError")
-    ) {
-      return res.status(409).json({
-        success: false,
-        message: "Concurrent team update detected. Please retry.",
-      });
-    }
-
-    console.error("Send Join Request Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to send join request",
-    });
+    return sendTransactionError(res, error, "Send Join Request");
   } finally {
     if (session) {
       await session.endSession();
@@ -717,19 +689,7 @@ const reviewJoinRequest = async (req, res) => {
     });
   } catch (error) {
     // Handle expected business errors
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    console.error("Review Join Request Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to review join request",
-    });
+    return sendTransactionError(res, error, "Review Join Request");
   }
 };
 
@@ -936,19 +896,7 @@ const deleteTeam = async (req, res) => {
     });
   } catch (error) {
     // Handle expected errors
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    console.error("Delete Team Transaction Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to delete team",
-    });
+    return sendTransactionError(res, error, "Delete Team");
   } finally {
     // Step 10: Always release session
     if (session) {
@@ -1069,19 +1017,7 @@ const leaveTeam = async (req, res) => {
     });
   } catch (error) {
     // Handle expected business errors
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    console.error("Leave Team Transaction Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to leave team",
-    });
+    return sendTransactionError(res, error, "Leave Team");
   } finally {
     // Step 13: Always release session
     if (session) {
@@ -1211,19 +1147,7 @@ const removeTeamMember = async (req, res) => {
     });
   } catch (error) {
     // Handle expected business errors
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    console.error("Remove Team Member Transaction Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to remove team member",
-    });
+    return sendTransactionError(res, error, "Remove Team Member");
   } finally {
     // Step 14: Always release session
     if (session) {
