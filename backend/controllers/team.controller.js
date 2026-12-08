@@ -15,6 +15,8 @@ const joinRequest = require("../models/JoinRequest.js");
 
 const { sendTransactionError } = require("../utils/transactionError..js");
 
+const runTransaction = require("../utils/runTransaction.js");
+
 const createTeam = async (req, res) => {
   try {
     // 1. Validate req body
@@ -834,43 +836,35 @@ const deleteTeam = async (req, res) => {
     });
   }
 
-  // Helper for business errors
+  // Helper for expected business errors
   const fail = (statusCode, message) => {
     const error = new Error(message);
     error.statusCode = statusCode;
     throw error;
   };
 
-  let session;
-
   try {
-    // Step 2: Start MongoDB session
-    session = await mongoose.startSession();
-
-    let deletedRequestsCount = 0;
-
-    // Step 3: Execute deletion in one transaction
-    await session.withTransaction(async () => {
-      // Step 4: Find team inside transaction
+    // Step 2: Run database operations in a transaction
+    const deletedRequestsCount = await runTransaction(async (session) => {
+      // Step 3: Find team
       const team = await Team.findById(teamId).session(session);
 
       if (!team) {
         fail(404, "Team not found");
       }
 
-      // Step 5: Verify team creator
+      // Step 4: Only creator can delete team
       if (team.createdBy.toString() !== userId) {
         fail(403, "Only the team creator can delete this team");
       }
 
-      // Step 6: Delete related join requests
-      // deleteMany => One team can
+      // Step 5: Delete related join requests
       const deletedRequests = await JoinRequest.deleteMany(
         { team: team._id },
         { session },
       );
 
-      // Step 7: Delete the team
+      // Step 6: Delete team
       const deletedTeam = await Team.deleteOne(
         {
           _id: team._id,
@@ -879,15 +873,16 @@ const deleteTeam = async (req, res) => {
         { session },
       );
 
-      // Step 8: Verify team deletion
+      // Step 7: Verify deletion
       if (deletedTeam.deletedCount !== 1) {
         fail(409, "Team deletion failed due to a concurrent change");
       }
 
-      deletedRequestsCount = deletedRequests.deletedCount;
+      // Step 8: Return count to controller
+      return deletedRequests.deletedCount;
     });
 
-    // Step 9: Respond only after commit
+    // Step 9: Respond after successful commit
     return res.status(200).json({
       success: true,
       message: "Team deleted successfully",
@@ -895,13 +890,8 @@ const deleteTeam = async (req, res) => {
       deletedJoinRequests: deletedRequestsCount,
     });
   } catch (error) {
-    // Handle expected errors
+    // Step 10: Use centralized error handling
     return sendTransactionError(res, error, "Delete Team");
-  } finally {
-    // Step 10: Always release session
-    if (session) {
-      await session.endSession();
-    }
   }
 };
 
@@ -917,9 +907,7 @@ const leaveTeam = async (req, res) => {
     });
   }
 
-  let session;
-
-  // Helper for business errors
+  // Helper for expected business errors
   const fail = (statusCode, message) => {
     const error = new Error(message);
     error.statusCode = statusCode;
@@ -927,26 +915,21 @@ const leaveTeam = async (req, res) => {
   };
 
   try {
-    // Step 2: Start MongoDB session
-    session = await mongoose.startSession();
-
-    let updatedTeamStatus;
-
-    // Step 3: Execute both updates atomically
-    await session.withTransaction(async () => {
-      // Step 4: Find team inside transaction
+    // Step 2: Run operations in one transaction
+    const teamStatus = await runTransaction(async (session) => {
+      // Step 3: Find team inside transaction
       const team = await Team.findById(teamId).session(session);
 
       if (!team) {
         fail(404, "Team not found");
       }
 
-      // Step 5: Prevent creator from leaving
+      // Step 4: Prevent creator from leaving
       if (team.createdBy.toString() === userId) {
         fail(403, "Team creator cannot leave the team");
       }
 
-      // Step 6: Verify student membership
+      // Step 5: Check whether student is a member
       const isMember = team.members.some(
         (member) => member.user.toString() === userId,
       );
@@ -955,9 +938,10 @@ const leaveTeam = async (req, res) => {
         fail(400, "You are not a member of this team");
       }
 
-      // Step 7: Update JoinRequest and history
+      // Step 6: Prepare lifecycle transition
       const leaveTime = new Date();
 
+      // Step 7: Update JoinRequest atomically
       const updatedRequest = await JoinRequest.findOneAndUpdate(
         {
           team: teamId,
@@ -984,7 +968,8 @@ const leaveTeam = async (req, res) => {
         },
       );
 
-      // Step 8: Abort if accepted request is missing
+      // Step 8: Stop if membership data
+      // and request data are inconsistent
       if (!updatedRequest) {
         fail(
           409,
@@ -997,32 +982,28 @@ const leaveTeam = async (req, res) => {
         (member) => member.user.toString() !== userId,
       );
 
-      // Step 10: Reopen full team if space exists
+      // Step 10: Automatically reopen full team
       if (team.status === "full" && team.members.length < team.maxMembers) {
         team.status = "recruiting";
       }
 
-      // Step 11: Save team inside same transaction
+      // Step 11: Save Team in same transaction
       await team.save({ session });
 
-      updatedTeamStatus = team.status;
+      // Step 12: Return result after commit
+      return team.status;
     });
 
-    // Step 12: Respond after successful commit
+    // Step 13: Send response after successful commit
     return res.status(200).json({
       success: true,
       message: "You have left the team successfully",
       teamId,
-      teamStatus: updatedTeamStatus,
+      teamStatus,
     });
   } catch (error) {
-    // Handle expected business errors
+    // Step 14: Centralized error handling
     return sendTransactionError(res, error, "Leave Team");
-  } finally {
-    // Step 13: Always release session
-    if (session) {
-      await session.endSession();
-    }
   }
 };
 
