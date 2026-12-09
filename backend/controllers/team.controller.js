@@ -556,141 +556,134 @@ const getTeamJoinRequests = async (req, res) => {
 };
 
 const reviewJoinRequest = async (req, res) => {
+  const { teamId, requestId } = req.params;
+  const reviewerId = req.user.userId.toString();
+  const { status } = req.body || {};
+
+  // Step 1: Validate MongoDB IDs
+  if (
+    !mongoose.Types.ObjectId.isValid(teamId) ||
+    !mongoose.Types.ObjectId.isValid(requestId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid team ID or request ID",
+    });
+  }
+
+  // Step 2: Validate review status
+  if (
+    !["accepted", "rejected"].includes(status) ||
+    Object.keys(req.body || {}).length !== 1
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Status must be accepted or rejected",
+    });
+  }
+
+  // Helper for expected business errors
+  const fail = (statusCode, message) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    throw error;
+  };
+
   try {
-    const { teamId, requestId } = req.params;
-    const reviewerId = req.user.userId.toString();
-    const { status } = req.body || {};
+    // Step 3: Execute operations in one transaction
+    const updatedRequest = await runTransaction(async (session) => {
+      // Step 4: Find team inside transaction
+      const team = await Team.findById(teamId).session(session);
 
-    // Step 1: Validate MongoDB IDs
-    if (
-      !mongoose.Types.ObjectId.isValid(teamId) ||
-      !mongoose.Types.ObjectId.isValid(requestId)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid team ID or request ID",
-      });
-    }
+      if (!team) {
+        fail(404, "Team not found");
+      }
 
-    // Step 2: Validate review status
-    if (
-      !req.body ||
-      Object.keys(req.body).length !== 1 ||
-      !["accepted", "rejected"].includes(status)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Status must be accepted or rejected",
-      });
-    }
+      // Step 5: Verify team creator
+      if (team.createdBy.toString() !== reviewerId) {
+        fail(403, "Only the team creator can review requests");
+      }
 
-    // Helper for business validation errors
-    const fail = (statusCode, message) => {
-      const error = new Error(message);
-      error.statusCode = statusCode;
-      throw error;
-    };
+      // Step 6: Find JoinRequest
+      const joinRequest = await JoinRequest.findOne({
+        _id: requestId,
+        team: teamId,
+      }).session(session);
 
-    // Step 3: Start MongoDB session
-    const session = await mongoose.startSession();
+      if (!joinRequest) {
+        fail(404, "Join request not found");
+      }
 
-    let updatedRequest;
+      // Step 7: Only pending requests can be reviewed
+      if (joinRequest.status !== "pending") {
+        fail(409, "Join request already reviewed");
+      }
 
-    try {
-      await session.withTransaction(async () => {
-        // Step 4: Fetch team inside transaction
-        const team = await Team.findById(teamId).session(session);
-
-        if (!team) {
-          fail(404, "Team not found");
+      // Step 8: Handle accepted request
+      if (status === "accepted") {
+        // Check recruitment status
+        if (team.status !== "recruiting") {
+          fail(400, "Team is not recruiting");
         }
 
-        // Step 5: Verify team creator
-        if (team.createdBy.toString() !== reviewerId) {
-          fail(403, "Only the team creator can review requests");
+        // Check available capacity
+        if (team.members.length >= team.maxMembers) {
+          fail(400, "Team is full");
         }
 
-        // Step 6: Fetch request inside transaction
-        const joinRequest = await JoinRequest.findOne({
-          _id: requestId,
-          team: teamId,
-        }).session(session);
+        // Prevent duplicate membership
+        const alreadyMember = team.members.some(
+          (member) => member.user.toString() === joinRequest.user.toString(),
+        );
 
-        if (!joinRequest) {
-          fail(404, "Join request not found");
+        if (alreadyMember) {
+          fail(409, "Applicant is already a team member");
         }
 
-        // Step 7: Prevent duplicate review
-        if (joinRequest.status !== "pending") {
-          fail(409, "Join request already reviewed");
-        }
-
-        // Step 8: Handle acceptance
-        if (status === "accepted") {
-          if (team.status !== "recruiting") {
-            fail(400, "Team is not recruiting");
-          }
-
-          if (team.members.length >= team.maxMembers) {
-            fail(400, "Team is full");
-          }
-
-          // Ensure applicant is not already a member
-          const alreadyMember = team.members.some(
-            (member) => member.user.toString() === joinRequest.user.toString(),
-          );
-
-          if (alreadyMember) {
-            fail(409, "Applicant is already a team member");
-          }
-
-          // Add accepted student
-          team.members.push({
-            user: joinRequest.user,
-            role: "member",
-          });
-
-          // Update team capacity status
-          if (team.members.length >= team.maxMembers) {
-            team.status = "full";
-          }
-
-          // Save team within transaction
-          await team.save({ session });
-        }
-
-        // Step 9: Update JoinRequest status
-        const reviewTime = new Date();
-
-        joinRequest.status = status;
-        joinRequest.reviewedAt = reviewTime;
-
-        // Step 10: Record lifecycle event
-        joinRequest.statusHistory.push({
-          fromStatus: "pending",
-          toStatus: status,
-          changedBy: reviewerId,
-          changedAt: reviewTime,
+        // Step 9: Add accepted student
+        team.members.push({
+          user: joinRequest.user,
+          role: "member",
         });
 
-        // Save request within same transaction
-        await joinRequest.save({ session });
+        // Step 10: Automatically mark team full
+        if (team.members.length >= team.maxMembers) {
+          team.status = "full";
+        }
 
-        updatedRequest = joinRequest;
+        // Step 11: Save Team in transaction
+        await team.save({ session });
+      }
+
+      // Step 12: Update JoinRequest
+      const reviewTime = new Date();
+
+      joinRequest.status = status;
+      joinRequest.reviewedAt = reviewTime;
+
+      // Step 13: Record lifecycle history
+      joinRequest.statusHistory.push({
+        fromStatus: "pending",
+        toStatus: status,
+        changedBy: reviewerId,
+        changedAt: reviewTime,
       });
-    } finally {
-      // Always release the session
-      await session.endSession();
-    }
 
-    // Step 11: Respond only after successful commit
+      // Step 14: Save JoinRequest
+      await joinRequest.save({ session });
+
+      // Step 15: Return updated document
+      return joinRequest;
+    });
+
+    // Step 16: Respond after successful commit
     return res.status(200).json({
       success: true,
       message: `Join request ${status} successfully`,
       request: updatedRequest,
     });
   } catch (error) {
-    // Handle expected business errors
+    // Step 17: Centralized error handling
     return sendTransactionError(res, error, "Review Join Request");
   }
 };
@@ -1022,41 +1015,34 @@ const removeTeamMember = async (req, res) => {
     });
   }
 
-  // Helper for business errors
+  // Helper for expected business errors
   const fail = (statusCode, message) => {
     const error = new Error(message);
     error.statusCode = statusCode;
     throw error;
   };
 
-  let session;
-
   try {
-    // Step 2: Start MongoDB session
-    session = await mongoose.startSession();
-
-    let updatedTeamStatus;
-
-    // Step 3: Execute operations in one transaction
-    await session.withTransaction(async () => {
-      // Step 4: Fetch team inside transaction
+    // Step 2: Run operations inside one transaction
+    const teamStatus = await runTransaction(async (session) => {
+      // Step 3: Find team
       const team = await Team.findById(teamId).session(session);
 
       if (!team) {
         fail(404, "Team not found");
       }
 
-      // Step 5: Only creator can remove members
+      // Step 4: Verify team creator
       if (team.createdBy.toString() !== userId) {
         fail(403, "Only the team creator can remove members");
       }
 
-      // Step 6: Prevent creator self-removal
+      // Step 5: Prevent creator self-removal
       if (team.createdBy.toString() === memberId) {
         fail(400, "Team creator cannot be removed");
       }
 
-      // Step 7: Check if target is a member
+      // Step 6: Check if target user is a member
       const isMember = team.members.some(
         (member) => member.user.toString() === memberId,
       );
@@ -1065,20 +1051,20 @@ const removeTeamMember = async (req, res) => {
         fail(404, "User is not a member of this team");
       }
 
-      // Step 8: Remove member from team
+      // Step 7: Remove member from team
       team.members = team.members.filter(
         (member) => member.user.toString() !== memberId,
       );
 
-      // Step 9: Reopen team if it was full
+      // Step 8: Reopen team if it was full
       if (team.status === "full" && team.members.length < team.maxMembers) {
         team.status = "recruiting";
       }
 
-      // Step 10: Save team within transaction
+      // Step 9: Save Team within transaction
       await team.save({ session });
 
-      // Step 11: Update JoinRequest and history
+      // Step 10: Update JoinRequest and history
       const removalTime = new Date();
 
       const updatedRequest = await JoinRequest.findOneAndUpdate(
@@ -1107,7 +1093,7 @@ const removeTeamMember = async (req, res) => {
         },
       );
 
-      // Step 12: Abort if accepted request is missing
+      // Step 11: Abort if accepted request missing
       if (!updatedRequest) {
         fail(
           409,
@@ -1115,25 +1101,21 @@ const removeTeamMember = async (req, res) => {
         );
       }
 
-      updatedTeamStatus = team.status;
+      // Step 12: Return result after commit
+      return team.status;
     });
 
-    // Step 13: Respond after transaction commits
+    // Step 13: Success response
     return res.status(200).json({
       success: true,
       message: "Team member removed successfully",
       teamId,
       removedMemberId: memberId,
-      teamStatus: updatedTeamStatus,
+      teamStatus,
     });
   } catch (error) {
-    // Handle expected business errors
+    // Step 14: Centralized error handling
     return sendTransactionError(res, error, "Remove Team Member");
-  } finally {
-    // Step 14: Always release session
-    if (session) {
-      await session.endSession();
-    }
   }
 };
 
