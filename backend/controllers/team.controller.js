@@ -167,22 +167,17 @@ const sendJoinRequest = async (req, res) => {
     });
   }
 
+  // Helper for expected business errors
   const fail = (statusCode, message) => {
     const error = new Error(message);
     error.statusCode = statusCode;
     throw error;
   };
 
-  let session;
-
   try {
-    session = await mongoose.startSession();
-
-    let responseData;
-
-    // Step 3: Start transaction
-    await session.withTransaction(async () => {
-      // Step 4: Find team inside transaction
+    // Step 3: Execute operations in one transaction
+    const responseData = await runTransaction(async (session) => {
+      // Step 4: Find Team inside transaction
       const team = await Team.findById(teamId).session(session);
 
       if (!team) {
@@ -194,17 +189,18 @@ const sendJoinRequest = async (req, res) => {
         fail(400, "Team creator cannot send a join request");
       }
 
-      // Step 6: Check recruitment
+      // Step 6: Check recruitment status
       if (team.status !== "recruiting") {
         fail(400, "Team is not accepting join requests");
       }
 
-      // Step 7: Check capacity
+      // Step 7: Check available capacity
       if (team.members.length >= team.maxMembers) {
         fail(400, "Team is already full");
       }
 
-      // Step 8: Check existing membership
+      // Step 8: Prevent existing members
+      // from sending requests
       const isMember = team.members.some(
         (member) => member.user.toString() === userId,
       );
@@ -213,8 +209,8 @@ const sendJoinRequest = async (req, res) => {
         fail(400, "You are already a member of this team");
       }
 
-      // Step 9: Guard against concurrent Team changes
-      // This performs a real write to the Team document.
+      // Step 9: Protect against concurrent
+      // Team availability changes
       const gateResult = await Team.updateOne(
         {
           _id: team._id,
@@ -241,24 +237,24 @@ const sendJoinRequest = async (req, res) => {
         fail(409, "Team availability changed. Please refresh and try again.");
       }
 
-      // Step 10: Find existing request
+      // Step 10: Find existing application
       const existingRequest = await JoinRequest.findOne({
         team: teamId,
         user: userId,
       }).session(session);
 
       if (existingRequest) {
-        // Already pending
+        // Case 1: Already pending
         if (existingRequest.status === "pending") {
           fail(409, "Join request is already pending");
         }
 
-        // Already accepted
+        // Case 2: Already accepted
         if (existingRequest.status === "accepted") {
           fail(400, "Join request is already accepted");
         }
 
-        // Removed by team leader
+        // Case 3: Removed by team leader
         if (existingRequest.status === "removed") {
           fail(
             403,
@@ -266,13 +262,15 @@ const sendJoinRequest = async (req, res) => {
           );
         }
 
-        // Step 11: Reapplication
+        // Case 4: Reapplication
         if (
           ["rejected", "left", "withdrawn"].includes(existingRequest.status)
         ) {
           const previousStatus = existingRequest.status;
+
           const reapplyTime = new Date();
 
+          // Step 11: Atomic conditional update
           const updatedRequest = await JoinRequest.findOneAndUpdate(
             {
               _id: existingRequest._id,
@@ -309,7 +307,8 @@ const sendJoinRequest = async (req, res) => {
             );
           }
 
-          responseData = {
+          // Return data from transaction callback
+          return {
             statusCode: 200,
             body: {
               success: true,
@@ -317,14 +316,13 @@ const sendJoinRequest = async (req, res) => {
               request: updatedRequest,
             },
           };
-
-          return;
         }
 
+        // Unsupported lifecycle status
         fail(409, "This join request cannot be resubmitted");
       }
 
-      // Step 12: Create first-time request
+      // Step 12: Create first-time application
       const createdRequests = await JoinRequest.create(
         [
           {
@@ -345,7 +343,8 @@ const sendJoinRequest = async (req, res) => {
         { session },
       );
 
-      responseData = {
+      // Step 13: Return first-time request data
+      return {
         statusCode: 201,
         body: {
           success: true,
@@ -355,15 +354,11 @@ const sendJoinRequest = async (req, res) => {
       };
     });
 
-    // Step 13: Respond after transaction commits
+    // Step 14: Respond only after successful commit
     return res.status(responseData.statusCode).json(responseData.body);
   } catch (error) {
-    // Existing unique index protection
+    // Step 15: Centralized transaction error handling
     return sendTransactionError(res, error, "Send Join Request");
-  } finally {
-    if (session) {
-      await session.endSession();
-    }
   }
 };
 
