@@ -13,9 +13,14 @@ const JoinRequest = require("../models/JoinRequest.js");
 
 const joinRequest = require("../models/JoinRequest.js");
 
+// Reusable MongoDB transaction helper
+const runTransaction = require("../utils/runTransaction.js");
+
+// Centralized transaction error handler
 const { sendTransactionError } = require("../utils/transactionError..js");
 
-const runTransaction = require("../utils/runTransaction.js");
+// Centralized business error utility
+const { fail } = require("../utils/businessError");
 
 const createTeam = async (req, res) => {
   try {
@@ -166,13 +171,6 @@ const sendJoinRequest = async (req, res) => {
       message: "Invalid team ID",
     });
   }
-
-  // Helper for expected business errors
-  const fail = (statusCode, message) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
-  };
 
   try {
     // Step 3: Execute operations in one transaction
@@ -577,13 +575,6 @@ const reviewJoinRequest = async (req, res) => {
     });
   }
 
-  // Helper for expected business errors
-  const fail = (statusCode, message) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
-  };
-
   try {
     // Step 3: Execute operations in one transaction
     const updatedRequest = await runTransaction(async (session) => {
@@ -824,13 +815,6 @@ const deleteTeam = async (req, res) => {
     });
   }
 
-  // Helper for expected business errors
-  const fail = (statusCode, message) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
-  };
-
   try {
     // Step 2: Run database operations in a transaction
     const deletedRequestsCount = await runTransaction(async (session) => {
@@ -894,13 +878,6 @@ const leaveTeam = async (req, res) => {
       message: "Invalid team ID",
     });
   }
-
-  // Helper for expected business errors
-  const fail = (statusCode, message) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
-  };
 
   try {
     // Step 2: Run operations in one transaction
@@ -1009,13 +986,6 @@ const removeTeamMember = async (req, res) => {
       message: "Invalid team ID or member ID",
     });
   }
-
-  // Helper for expected business errors
-  const fail = (statusCode, message) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
-  };
 
   try {
     // Step 2: Run operations inside one transaction
