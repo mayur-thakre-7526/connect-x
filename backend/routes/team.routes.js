@@ -37,7 +37,8 @@ router.get("/my-teams", protect, getMyTeams);
 router.get("/my-join-requests", protect, getMyJoinRequests);
 
 // Get logged-in student's join req statistics (count of all status like pending, accepted, rejected etc)
-router.get("/my-join-request/stats", protect, getMyJoinRequestStats);
+
+router.get("/my-join-requests/stats", protect, getMyJoinRequestStats);
 
 // Get Team by Id
 router.get("/:teamId", protect, getTeamById);
