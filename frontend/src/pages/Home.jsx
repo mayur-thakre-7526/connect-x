@@ -7,9 +7,7 @@ function Home() {
         <p className="eyebrow">STUDENT COLLABORATION, REIMAGINED</p>
 
         <h1>
-          Great projects start
-          <br />
-          with the <span>right people.</span>
+          Great projects start with the <span>right people.</span>
         </h1>
 
         <p className="foundation-description">

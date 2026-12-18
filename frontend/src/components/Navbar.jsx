@@ -54,11 +54,22 @@ function Navbar() {
           aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <span className="menu-bars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
+          <svg
+            className="menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {menuOpen ? (
+              <path d="M5 5L19 19 M19 5L5 19" />
+            ) : (
+              <path d="M2 6H22 M2 12H22 M2 18H22" />
+            )}
+          </svg>
         </button>
 
         {/* Primary Navigation */}
