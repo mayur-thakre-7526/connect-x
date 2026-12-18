@@ -6,14 +6,6 @@
   min-height: 100vh;
 }
 
-/* Homepage Preview */
-.foundation-preview {
-  display: flex;
-  align-items: center;
-  min-height: calc(100vh - 77px);
-  padding: 100px 0;
-}
-
 .eyebrow {
   margin-bottom: 24px;
   color: var(--color-primary);
@@ -21,28 +13,6 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   line-height: 1.6;
-}
-
-.foundation-preview h1 {
-  max-width: 950px;
-  margin-bottom: 28px;
-  color: var(--color-text);
-  font-size: clamp(42px, 6vw, 84px);
-  font-weight: 750;
-  line-height: 1.08;
-  letter-spacing: -0.055em;
-}
-
-.foundation-preview h1 span {
-  color: var(--color-primary);
-}
-
-.foundation-description {
-  max-width: 570px;
-  margin-bottom: 32px;
-  color: var(--color-text-secondary);
-  font-size: 18px;
-  line-height: 1.7;
 }
 
 .home-cta {
@@ -62,12 +32,6 @@
 
 .home-cta:hover {
   background: var(--color-primary-hover);
-}
-
-.preview-note {
-  margin-top: 48px;
-  color: var(--color-text-secondary);
-  font-size: 13px;
 }
 
 /* Temporary Route Pages */
@@ -93,40 +57,8 @@
 ======================================== */
 
 @media (max-width: 768px) {
-  .foundation-preview {
-    padding: 80px 0;
-  }
-
-  .foundation-description {
-    font-size: 16px;
-  }
-
   .placeholder-page {
     padding: 80px 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .foundation-preview {
-    min-height: calc(100vh - 67px);
-    padding: 64px 0;
-  }
-
-  .foundation-preview h1 {
-    font-size: clamp(38px, 10vw, 52px);
-    letter-spacing: -0.045em;
-  }
-
-  .foundation-preview h1 br {
-    display: none;
-  }
-
-  .foundation-description {
-    line-height: 1.65;
-  }
-
-  .preview-note {
-    margin-top: 32px;
   }
 }
 

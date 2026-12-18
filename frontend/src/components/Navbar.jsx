@@ -87,13 +87,9 @@ function Navbar() {
               Discover Teams
             </NavLink>
 
-            <NavLink
-              to="/how-it-works"
-              className={navLinkClass}
-              onClick={closeMenu}
-            >
+            <a href="/#how-it-works" className="nav-link" onClick={closeMenu}>
               How It Works
-            </NavLink>
+            </a>
           </div>
 
           {/* Authentication Actions */}
