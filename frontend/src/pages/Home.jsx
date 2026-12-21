@@ -1,5 +1,6 @@
 import Hero from "../components/Hero";
 import HowItWorks from "../components/HowItWorks";
+import FindYourPath from "../components/FindYourPath";
 
 function Home() {
   return (
@@ -9,6 +10,9 @@ function Home() {
 
       {/* How Connect-X Works */}
       <HowItWorks />
+
+      {/* Find Your Path */}
+      <FindYourPath />
     </main>
   );
 }

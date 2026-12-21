@@ -1,0 +1,231 @@
+/* ========================================
+   CONNECT-X FIND YOUR PATH
+======================================== */
+
+/* Section */
+.path-section {
+  padding: 112px 0;
+  background: var(--color-background);
+}
+
+/* Section Heading */
+.path-heading {
+  max-width: 680px;
+  margin-bottom: 48px;
+}
+
+.path-eyebrow {
+  margin-bottom: 18px;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.6px;
+}
+
+.path-heading h2 {
+  margin-bottom: 18px;
+  color: var(--color-text);
+  font-size: clamp(38px, 4.5vw, 60px);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+
+.path-heading > p:last-child {
+  max-width: 550px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+/* Two-column Cards */
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* Base Card */
+.path-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 390px;
+  padding: 36px;
+  border-radius: 18px;
+}
+
+.path-card-dark {
+  background: #182238;
+  color: #ffffff;
+}
+
+.path-card-light {
+  background: #edf1ff;
+  color: var(--color-text);
+}
+
+/* Card Top */
+.path-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.path-card-top span:last-child {
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.path-card-dark .path-card-top {
+  color: #b6c3e7;
+}
+
+.path-card-light .path-card-top {
+  color: var(--color-primary);
+}
+
+/* Card Content */
+.path-card-content {
+  margin-top: auto;
+  padding-top: 52px;
+}
+
+.path-card-label {
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.path-card-dark .path-card-label {
+  color: #b6c3e7;
+}
+
+.path-card-light .path-card-label {
+  color: var(--color-primary);
+}
+
+.path-card-content h3 {
+  margin-bottom: 18px;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.path-card-content > p:last-child {
+  max-width: 430px;
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.path-card-dark .path-card-content > p:last-child {
+  color: #c8d0df;
+}
+
+.path-card-light .path-card-content > p:last-child {
+  color: #53617c;
+}
+
+/* Card CTA */
+.path-card-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: flex-start;
+  gap: 24px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid currentColor;
+  font-size: 14px;
+  font-weight: 650;
+  transition: opacity 180ms ease;
+}
+
+.path-card-link:hover {
+  opacity: 0.75;
+}
+
+.path-card-light .path-card-link {
+  color: var(--color-primary);
+}
+
+/* ========================================
+   RESPONSIVE STYLES
+======================================== */
+
+/* Tablet */
+@media (max-width: 900px) {
+  .path-section {
+    padding: 80px 0;
+  }
+
+  .path-card {
+    min-height: 370px;
+    padding: 28px;
+  }
+
+  .path-card-content h3 {
+    font-size: clamp(27px, 3.8vw, 35px);
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .path-section {
+    padding: 72px 0;
+  }
+
+  .path-heading {
+    margin-bottom: 34px;
+  }
+
+  .path-heading h2 {
+    font-size: clamp(36px, 8vw, 46px);
+  }
+
+  .path-heading > p:last-child {
+    font-size: 15px;
+  }
+
+  .path-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .path-card {
+    min-height: 350px;
+    padding: 28px;
+  }
+
+  .path-card-content {
+    padding-top: 42px;
+  }
+
+  .path-card-content h3 {
+    font-size: clamp(30px, 7vw, 38px);
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 375px) {
+  .path-card {
+    padding: 24px;
+  }
+
+  .path-card-content h3 {
+    font-size: 29px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .path-card-link {
+    transition: none;
+  }
+}
