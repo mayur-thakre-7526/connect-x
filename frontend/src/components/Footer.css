@@ -1,0 +1,133 @@
+/* ========================================
+   CONNECT-X FOOTER
+======================================== */
+
+.site-footer {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Footer Main */
+.footer-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 72px;
+  padding: 72px 0 64px;
+}
+
+/* Brand */
+.footer-brand-area {
+  max-width: 370px;
+}
+
+.footer-brand {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--color-text);
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+
+.footer-brand span {
+  color: var(--color-primary);
+}
+
+.footer-brand-area p {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Footer Navigation */
+.footer-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(48px, 6vw, 100px);
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer-column h2 {
+  margin-bottom: 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.footer-column a {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: color 180ms ease;
+}
+
+.footer-column a:hover {
+  color: var(--color-primary);
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+/* ========================================
+   RESPONSIVE STYLES
+======================================== */
+
+@media (max-width: 768px) {
+  .footer-main {
+    flex-direction: column;
+    gap: 48px;
+    padding: 56px 0;
+  }
+
+  .footer-navigation {
+    gap: 64px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-main {
+    gap: 36px;
+    padding: 48px 0;
+  }
+
+  .footer-navigation {
+    gap: 32px;
+  }
+
+  .footer-column {
+    gap: 14px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-column a {
+    transition: none;
+  }
+}

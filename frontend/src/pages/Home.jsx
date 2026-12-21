@@ -1,6 +1,7 @@
 import Hero from "../components/Hero";
 import HowItWorks from "../components/HowItWorks";
 import FindYourPath from "../components/FindYourPath";
+import FinalCTA from "../components/FinalCTA";
 
 function Home() {
   return (
@@ -13,6 +14,9 @@ function Home() {
 
       {/* Find Your Path */}
       <FindYourPath />
+
+      {/* Final Call to Action */}
+      <FinalCTA />
     </main>
   );
 }

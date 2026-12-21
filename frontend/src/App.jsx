@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import Footer from "./components/Footer";
 
 import "./App.css";
 
@@ -41,6 +42,8 @@ function App() {
           }
         />
       </Routes>
+
+      <Footer />
     </div>
   );
 }
