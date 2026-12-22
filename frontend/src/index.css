@@ -19,8 +19,9 @@
   --color-success: #16835d;
   --color-error: #c83c43;
 
-  /* Typography */
-  --font-body: "Segoe UI", Arial, sans-serif;
+  /* Typography tokens */
+  --font-heading: "Sora Variable", sans-serif;
+  --font-body: "Inter Variable", sans-serif;
 
   /* Layout */
   --container-width: 1200px;
@@ -62,6 +63,17 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  font-family: var(--font-body);
+}
+
+/* Global heading typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 button,

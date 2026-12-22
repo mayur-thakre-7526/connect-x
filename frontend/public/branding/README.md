@@ -1,31 +1,22 @@
-# Connect-X Brand Assets — V1
+# Connect-X selected CX monogram — revision v2
 
-Assets created for the selected CX Monogram direction.
+This is a hand-traced vector approximation of the *last screenshot the user selected* (bold angular blue C plus bright lime X), NOT the previous rounded-C logo. The image reference is raster, so path geometry and wordmark contours are approximations, not the original designer's vector curves. Text is converted to outlined paths from an Inter Display style, so no font installation is needed at runtime.
 
-## Files
-- `logo-dark.svg`: primary logo for dark/navy backgrounds (white wordmark).
-- `logo-light.svg`: primary logo for light backgrounds (dark wordmark).
-- `logo-monochrome.svg`: white single-color logo for dark surfaces.
-- `icon.svg`: transparent CX monogram.
-- `favicon.svg`: square navy tile with CX monogram for favicon.
-- `app-icon.svg`: high-resolution PWA/app icon SVG.
-- `app-icon.png`: 512px raster fallback.
-- `favicon-32.png`: 32px visual check/fallback.
+## Assets
+- logo-dark.svg — transparent, white wordmark; use on dark navy background
+- logo-light.svg — transparent, dark wordmark; blue C and darker lime X for contrast on white background
+- logo-monochrome.svg — all-white mark/wordmark for monochrome use
+- icon.svg — transparent selected CX symbol
+- favicon.svg — CX symbol on navy 64 × 64 tile
 
-All SVG wordmarks are converted to outlines: no font file is needed at runtime.
+## Installation in existing Vite React app
+Extract this folder into `frontend/public/branding/` (replace older files of matching names). Existing React imports and logo src URLs remain unchanged:
+- On home (dark): `/branding/logo-dark.svg`
+- On other pages (light): `/branding/logo-light.svg`
+- Hero icon: `/branding/icon.svg`
+- Favicon: `/branding/favicon.svg`
 
-## React/Vite placement
-Copy the SVGs to `frontend/public/branding/`.
-Example: `<img src="/branding/logo-light.svg" alt="Connect-X" />` on white navbar.
+After replacing, hard refresh with Ctrl+Shift+R (also clear favicon cache if needed). No updates to Hero/Navbar/Footer JSX/CSS should be necessary if these paths were already used.
 
-Do not paste the complete downloaded SVG markup into JSX unless necessary. An `<img>` is enough.
-
-## Palette
-- Navy #0B1020
-- Ink #111827
-- Primary blue #4F5DFA
-- Lime #D9FF66
-- Canvas #F6F7F3
-
-## Status
-Visual vector recreation of the selected concept, not a certified trademark or logo clearance. Review visually at real UI sizes before treating it as final.
+## Verification
+Check current home navbar (dark), `/login` light navbar, both footers, the hero sample icon, and favicon at 16px and 32px. Keep the sample project label honest. Test 375px/320px before approval.
