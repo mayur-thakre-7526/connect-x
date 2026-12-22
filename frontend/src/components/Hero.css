@@ -170,31 +170,6 @@
   line-height: 1.6;
 }
 
-/* ========================================
-   PRODUCT PREVIEW
-======================================== */
-
-.hero-showcase {
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  background: var(--color-surface);
-  box-shadow:
-    0 28px 85px rgba(41, 34, 135, 0.35),
-    0 0 45px rgba(95, 75, 240, 0.1);
-}
-
-/* Showcase Header */
-.showcase-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
 .showcase-label {
   color: var(--color-text-secondary);
   font-size: 10px;
@@ -315,27 +290,6 @@
   line-height: 1.5;
 }
 
-/* Discovery Steps */
-.showcase-steps {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
-  padding: 0 6px;
-}
-
-.showcase-steps span {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-
-.showcase-steps strong {
-  margin-right: 5px;
-  color: var(--color-primary);
-  font-size: 11px;
-}
-
 /* ========================================
    RESPONSIVE STYLES
 ======================================== */
@@ -379,11 +333,6 @@
     max-width: 580px;
     font-size: 16px;
   }
-
-  .hero-showcase {
-    max-width: 580px;
-    width: 100%;
-  }
 }
 
 /* Small Mobile */
@@ -421,11 +370,6 @@
     margin-top: 24px;
   }
 
-  .hero-showcase {
-    padding: 14px;
-    border-radius: 16px;
-  }
-
   .project-preview-card {
     padding: 18px;
   }
@@ -446,10 +390,6 @@
 
   .project-preview-heading h2 {
     font-size: 18px;
-  }
-
-  .showcase-steps {
-    gap: 10px;
   }
 }
 

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import "./Navbar.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
+  const { pathname } = useLocation();
+  const isHomePage = pathname === "/";
 
   // Close the mobile menu using Escape
   useEffect(() => {
@@ -30,7 +32,7 @@ function Navbar() {
     `nav-link${isActive ? " is-active" : ""}`;
 
   return (
-    <header className="site-header">
+    <header className={`site-header${isHomePage ? " site-header-dark" : ""}`}>
       <div className="container nav-container">
         {/* Connect-X Brand */}
         <Link
@@ -39,7 +41,16 @@ function Navbar() {
           aria-label="Connect-X Home"
           onClick={closeMenu}
         >
-          <img src="/branding/logo-light.svg" alt="" width="750" height="112" />
+          <img
+            src={
+              isHomePage
+                ? "/branding/logo-dark.svg"
+                : "/branding/logo-light.svg"
+            }
+            alt=""
+            width="750"
+            height="112"
+          />
         </Link>
 
         {/* Mobile Menu Button */}
