@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="logoTitle"><title id="logoTitle">Connect-X</title>
+<rect x="0" y="0" width="128" height="128" rx="26" fill="#0B1020"/>
+<g transform="translate(11 32) scale(.59)"><g id="cx-symbol">
+  <path fill="#4F5DFA" d="M89 12H49C25 12 8 30 8 54S25 96 49 96H89L73 77H50C36 77 27 67 27 54S36 31 50 31H73L89 12Z"/>
+  <path fill="#4F5DFA" d="M78 12H104L164 96H138L78 12Z"/>
+  <path fill="#D9FF66" d="M145 12H171L108 96H82L145 12Z"/>
+</g></g>
+</svg>

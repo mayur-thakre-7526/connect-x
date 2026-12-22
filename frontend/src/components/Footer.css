@@ -21,13 +21,16 @@
 }
 
 .footer-brand {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  width: 175px;
   margin-bottom: 20px;
-  color: var(--color-text);
-  font-size: 28px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -1.5px;
+}
+
+.footer-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .footer-brand span {

@@ -12,7 +12,12 @@ function Footer() {
           {/* Brand Information */}
           <div className="footer-brand-area">
             <Link to="/" className="footer-brand" aria-label="Connect-X Home">
-              connect<span>/</span>x
+              <img
+                src="/branding/logo-light.svg"
+                alt=""
+                width="750"
+                height="112"
+              />
             </Link>
 
             <p>

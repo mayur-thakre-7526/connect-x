@@ -39,7 +39,7 @@ function Navbar() {
           aria-label="Connect-X Home"
           onClick={closeMenu}
         >
-          connect<span className="brand-slash">/</span>x
+          <img src="/branding/logo-light.svg" alt="" width="750" height="112" />
         </Link>
 
         {/* Mobile Menu Button */}

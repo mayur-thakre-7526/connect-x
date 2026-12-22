@@ -23,12 +23,16 @@
 
 /* Brand */
 .site-brand {
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  color: var(--color-text);
-  font-size: 27px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -1.6px;
+  width: 170px;
+}
+
+.site-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .brand-slash {
@@ -169,10 +173,6 @@
 @media (max-width: 760px) {
   .nav-container {
     min-height: 66px;
-  }
-
-  .site-brand {
-    font-size: 25px;
   }
 
   /* Show menu button */
