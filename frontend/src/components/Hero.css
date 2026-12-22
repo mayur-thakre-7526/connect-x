@@ -393,6 +393,19 @@
   }
 }
 
+/* Desktop Hero Typography Refinement */
+@media (min-width: 769px) {
+  .hero-content h1 {
+    font-size: clamp(44px, 4.2vw, 64px);
+    line-height: 1.12;
+    letter-spacing: -0.055em;
+  }
+
+  .hero-content h1 span {
+    display: block;
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .hero-button {
